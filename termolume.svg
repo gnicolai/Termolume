@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="brand">
+<title id="brand">Termolume</title>
+<g fill="none" stroke="#ff6040" stroke-width="6.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M32 7H96C112 7 122 18 122 34S112 61 96 61Q91 61 91 67V94C91 110 80 121 64 121S37 110 37 94V67Q37 61 32 61C16 61 6 50 6 34S16 7 32 7Z"/>
+<path d="M32 18H96C106 18 111 25 111 34S106 50 96 50Q80 50 80 67V94C80 104 73 110 64 110S48 104 48 94V67Q48 50 32 50C22 50 17 43 17 34S22 18 32 18Z"/>
+<path d="M33 29H95C102 29 102 39 95 39Q69 39 69 67V94C69 101 59 101 59 94V67Q59 39 33 39C26 39 26 29 33 29Z"/>
+</g></svg>

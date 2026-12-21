@@ -1,0 +1,39 @@
+<img src="termolume.svg" width="72" alt="Termolume">
+
+# Termolume · 0.5 alpha
+
+**Direct thermal video on Windows** for the Guide TE425S APEX. Connect your PC to the monocular hotspot, watch the live stream and save footage without a phone. An independent open-source project conceived by **Giulio Nicolai**, previously called OpenThermal Desktop.
+
+[Italiano](docs/IT.md) · [English](docs/EN.md) · [Compatibility](COMPATIBILITY.md) · [Report an issue](https://github.com/gnicolai/Termolume/issues/new/choose)
+
+## Start here
+
+1. Windows 10/11 x64. Install a trusted [FFmpeg build](https://ffmpeg.org/download.html) with libx264 on PATH, then reopen the app. A matching cached engine from OpenThermal 0.4 is detected automatically by SHA-256.
+2. Launch Termolume.exe from the extracted Windows package. Close TargetIR and VLC, join the camera Wi-Fi and press **Connetti**. Use **EN** to switch language.
+3. Start with 50 ms of additional display buffering. Compare 0 ms on a stable connection. F11 toggles fullscreen.
+
+## What's included
+
+- Live RTSP over TCP, decoded fps, maximum sampled frame gap, automatic reconnection and retry count.
+- PNG snapshots, silent MP4 recording and an optional rolling replay of up to 30, 60 or 120 seconds.
+- Six local palette simulations on the same frozen frame, preview denoising and three local presets.
+- Opt-in camera controls and manual readback. A missing value means the camera did not supply a recognized field. Gray-level recoloring cannot recover temperatures.
+- A local media list, language preference and a text report you can review before sharing. No account or automatic uploads.
+
+**Status** · One owner reported successful direct streaming and controls on a TE425S with 0.4. The 0.5 Windows build awaits hardware confirmation. The new features were tested separately with synthetic data on Linux. No affiliation with Guide. Do not rely on the display for safety-critical decisions.
+
+## Build and verification
+
+Go 1.26.5, standard library only. On Windows x64 run
+
+```powershell
+go build -trimpath -buildvcs=false -ldflags="-s -w -H windowsgui" -o Termolume.exe .
+```
+
+On Linux add GOOS=windows GOARCH=amd64 before the build command. For tests run `go test -buildvcs=false -v .` on Linux with ffmpeg, ffprobe and libx264. The integration test creates a temporary loopback RTSP source. Tests do not write to the physical device.
+
+Check the Windows executable with `Get-FileHash .\Termolume.exe -Algorithm SHA256` and compare against [SHA256.txt](SHA256.txt). This alpha is unsigned. Respect OS warnings and review or build the sources if necessary.
+
+## Licensing and acknowledgements
+
+Termolume is distributed under [GPL-3.0-only](LICENSE). See [GO-LICENSE](GO-LICENSE) for the Go runtime. The application launches a separate FFmpeg process. No FFmpeg binary is redistributed. Protocol interoperability references, third-party notices and distribution notes are in [NOTICE.md](NOTICE.md).
