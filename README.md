@@ -6,6 +6,8 @@
 
 [Italiano](docs/IT.md) · [English](docs/EN.md) · [Compatibility](COMPATIBILITY.md) · [Report an issue](https://github.com/gnicolai/Termolume/issues/new/choose)
 
+**[Download for Windows x64](https://termolume.giulionicolai.chatgpt.site/Termolume-0.5-Windows-x64.zip)** · [Website and palette demo](https://termolume.giulionicolai.chatgpt.site/)
+
 ## Start here
 
 1. Windows 10/11 x64. Install a trusted [FFmpeg build](https://ffmpeg.org/download.html) with libx264 on PATH, then reopen the app. A matching cached engine from OpenThermal 0.4 is detected automatically by SHA-256.
