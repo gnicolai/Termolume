@@ -1,6 +1,15 @@
 # Termolume 0.5 alpha • English guide
 
-Created by Giulio Nicolai. See the [README](../README.md) for Windows x64 setup. Close other viewers, join the monocular Wi-Fi and click Connetti. Switch to EN in the header. Only use the trusted device hotspot. RTSP and HTTP are unencrypted. F11 or double click toggles fullscreen. Esc returns.
+Created by Giulio Nicolai.
+
+## First launch
+
+1. On Windows 10 or 11 x64, open PowerShell and run `winget install --id Gyan.FFmpeg -e`. Alternatively, install a [Windows build of FFmpeg](https://ffmpeg.org/download.html) with libx264 and add the folder containing ffmpeg.exe to your PATH.
+2. Reopen PowerShell and run `ffmpeg -version`. If you see the version number, extract the Termolume ZIP.
+3. Close other camera viewers. Enable Wi-Fi on the monocular and connect the PC to its hotspot, even if Windows reports no Internet access.
+4. Open Termolume.exe, select **EN** and click **Connect**. Press F11 to toggle fullscreen.
+
+This alpha is unsigned. Use only your own device hotspot. RTSP and HTTP are unencrypted. Video is silent.
 
 ## Device
 50 ms adds a local queue after decoding, capped at 12 frames. Try 0 for minimum added delay or 100 and 250 for uneven playback. The app displays decoded fps. Max Δ is the largest observed gap between sampled frames, affected by PC load. Retries count additional connection attempts.
@@ -12,5 +21,5 @@ Compare freezes the preview for six illustrative local maps of visible luminance
 Select slot 01, 02 or 03 and Save to replace it with the proposed controls, buffer and denoising. Load restores local choices. Send each desired setting separately.
 
 ## Gallery and support
-Snapshot saves a PNG at received resolution. Recording produces silent 25 fps H.264 MP4 with possible skipped or repeated frames. Stop finalizes it. On signal loss recording stops, video reconnects and recording must be restarted manually. Refresh the file list and select a file to open the associated Windows app. Open folder for %USERPROFILE%\Termolume including profiles.json and reports. Older OpenThermal files stay separate.
+Snapshot saves a PNG at received resolution. Recording produces silent 25 fps H.264 MP4 with possible skipped or repeated frames. Stop finalizes it. On signal loss recording stops, video reconnects and recording must be restarted manually. Refresh the file list and select a file to open the associated Windows app. Open folder for %USERPROFILE%\Termolume including profiles.json and reports.
 If playback fails, check FFmpeg, power and Wi-Fi. Disconnect before testing rtsp://192.168.42.1:8554/video in VLC. Save a report, review the text and [file an issue](https://github.com/gnicolai/Termolume/issues/new/choose). Include Windows version, model, firmware and steps. Remove credentials, serials and private media. No automatic uploads.

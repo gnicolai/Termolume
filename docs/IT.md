@@ -1,11 +1,16 @@
 # Termolume 0.5 alpha • Guida italiana
 
-Progetto indipendente ideato da Giulio Nicolai per Windows x64. La 0.5 può convivere con OpenThermal 0.4. Le vecchie registrazioni restano nella loro cartella.
+Progetto indipendente ideato da Giulio Nicolai per Windows x64.
 
 ## Primo avvio
-Estrai l'archivio. Se hai usato la 0.4, Termolume riconosce il suo motore FFmpeg dalla cartella locale dopo averne verificato l'impronta. Altrimenti installa una [build Windows di FFmpeg](https://ffmpeg.org/download.html) con libx264 e ffmpeg.exe nel PATH. Verifica in PowerShell con `ffmpeg -version`. L'eseguibile è privo di firma digitale.
 
-Chiudi TargetIR e VLC. Attiva l'hotspot del visore e collega il PC alla rete del visore anche se Windows segnala che manca Internet. Avvia Termolume.exe e premi **Connetti**. Usa solo la rete locale del tuo dispositivo. Audio escluso. F11 o doppio clic per ingrandire, Esc per uscire.
+1. Apri PowerShell su Windows 10 o 11 a 64 bit. Per installare FFmpeg, il programma che Termolume usa per leggere e registrare il video, esegui `winget install --id Gyan.FFmpeg -e`. Se WinGet non è disponibile, scarica una [versione Windows di FFmpeg](https://ffmpeg.org/download.html) con libx264 e aggiungi al PATH la cartella che contiene ffmpeg.exe.
+2. Chiudi e riapri PowerShell. Esegui `ffmpeg -version` e verifica che compaia il numero di versione.
+3. Estrai lo ZIP di Termolume. Chiudi eventuali altre app collegate al visore.
+4. Attiva il Wi-Fi del visore e collega il PC alla sua rete, anche se Windows segnala che manca Internet.
+5. Avvia Termolume.exe e premi **Connetti**. F11 o doppio clic per ingrandire, Esc per tornare alla finestra.
+
+L’eseguibile è privo di firma digitale. Usa solo la rete locale del tuo visore. Video e comandi viaggiano in chiaro e il video è senza audio.
 
 Il buffer di 50 ms è una coda dopo la decodifica, limitata a 12 fotogrammi. Non misura la latenza totale. Se la diretta scatta prova 100 o 250 ms. Se accumula ritardo prova 0. Gli fps sono quelli decodificati. Max Δ è il maggiore intervallo osservato tra fotogrammi campionati dall'interfaccia, influenzato anche dal carico del PC. I tentativi conteggiano le ripartenze del lettore.
 

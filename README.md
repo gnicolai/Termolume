@@ -2,7 +2,7 @@
 
 # Termolume · 0.5 alpha
 
-**Direct thermal video on Windows** for the Guide TE425S APEX. Connect your PC to the monocular hotspot, watch the live stream and save footage without a phone. An independent open-source project conceived by **Giulio Nicolai**, previously called OpenThermal Desktop.
+**Direct thermal video on Windows** for the Guide TE425S APEX. Connect your PC to the monocular hotspot, watch the live stream and save footage without a phone. An independent open-source project conceived by **Giulio Nicolai**.
 
 [Italiano](docs/IT.md) · [English](docs/EN.md) · [Compatibility](COMPATIBILITY.md) · [Report an issue](https://github.com/gnicolai/Termolume/issues/new/choose)
 
@@ -10,9 +10,10 @@
 
 ## Start here
 
-1. Windows 10/11 x64. Install a trusted [FFmpeg build](https://ffmpeg.org/download.html) with libx264 on PATH, then reopen the app. A matching cached engine from OpenThermal 0.4 is detected automatically by SHA-256.
-2. Launch Termolume.exe from the extracted Windows package. Close TargetIR and VLC, join the camera Wi-Fi and press **Connetti**. Use **EN** to switch language.
-3. Start with 50 ms of additional display buffering. Compare 0 ms on a stable connection. F11 toggles fullscreen.
+1. On Windows 10 or 11 x64, open PowerShell and run `winget install --id Gyan.FFmpeg -e`. Alternatively, install a [Windows build of FFmpeg](https://ffmpeg.org/download.html) with libx264 and add the folder containing ffmpeg.exe to your PATH.
+2. Reopen PowerShell and run `ffmpeg -version`. If you see the version number, extract the Termolume ZIP.
+3. Close other camera viewers. Enable Wi-Fi on the monocular and connect the PC to its hotspot, even if Windows reports no Internet access.
+4. Open Termolume.exe, select **EN** and click **Connect**. Press F11 to toggle fullscreen.
 
 ## What's included
 
@@ -22,7 +23,7 @@
 - Opt-in camera controls and manual readback. A missing value means the camera did not supply a recognized field. Gray-level recoloring cannot recover temperatures.
 - A local media list, language preference and a text report you can review before sharing. No account or automatic uploads.
 
-**Status** · One owner reported successful direct streaming and controls on a TE425S with 0.4. The 0.5 Windows build awaits hardware confirmation. The new features were tested separately with synthetic data on Linux. No affiliation with Guide. Do not rely on the display for safety-critical decisions.
+**Status** · One owner reported successful direct streaming and controls on a TE425S during development. The 0.5 Windows build awaits hardware confirmation. The new features were tested separately with synthetic data on Linux. No affiliation with Guide. Do not rely on the display for safety-critical decisions.
 
 ## Build and verification
 
