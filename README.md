@@ -2,42 +2,62 @@
 
 # Termolume · 0.13 beta
 
-**Direct thermal video on Windows** for the Guide TE425S APEX. Connect your PC to the monocular hotspot, watch the live stream and save footage without a phone. An independent open-source project conceived by **Giulio Nicolai**.
-
-[Italiano](docs/IT.md) · [English](docs/EN.md) · [Compatibility](COMPATIBILITY.md) · [Report an issue](https://github.com/gnicolai/Termolume/issues/new/choose)
-
+**Watch, record and review thermal video on a Windows PC.** Termolume connects directly to the Guide TE425S APEX over Wi-Fi. You can leave your phone in your pocket, put the live view on a larger screen and control supported camera settings from your desk.
 
 [Download Windows x64](https://termolume.giulionicolai.chatgpt.site/Termolume-0.13-Windows-x64.zip) · [Project website](https://termolume.giulionicolai.chatgpt.site/)
 
-## Wildlife in 0.13
+[Italiano](docs/IT.md) · [English](docs/EN.md) · [Compatibility](COMPATIBILITY.md) · [Report an issue](https://github.com/gnicolai/Termolume/issues/new/choose)
 
-Use **Open file** to test a recording before connecting the camera. For local detection install Python 3.12 x64 and run **Setup-Ground.cmd**. For optional species suggestions also run **Setup-Species.cmd**. Setup downloads third-party dependencies and weights. Once installed, processing stays on your PC.
+## Why Termolume?
 
-- Choose **AI → MegaDetector → Adaptive** to switch between 320 and 640 pixels during playback. Fast and Quality remain available.
-- **Region** cycles through World, Europe and North America. The live overlay hides out-of-region results without guessing a substitute. Region is stored locally. No location access is requested.
-- A species name with a question mark requires agreement across at least two of the last three classifications for a track. The MD score refers to detection. Neither score is a calibrated probability. Thermal imagery can produce confident errors.
-- Press **C** to inspect raw predictions or prepare a reviewed sample. Recordings include the visible tracking overlay.
+By the time you press Record, the animal you spotted may already be back in the trees. Turn on **Replay** before you start watching and you can save the moments leading up to a sighting. Later, open the clip in Termolume, freeze a frame and compare how the animal stands out against the background in six different palettes.
 
-## Start here
+Termolume is an independent open-source project by **Giulio Nicolai**. You can use it with a monocular or work entirely with saved footage. Video and optional AI processing stay on your PC. There are no accounts or automatic uploads.
 
-1. On Windows 10 or 11 x64, open PowerShell and run `winget install --id Gyan.FFmpeg -e`. Alternatively, install a [Windows build of FFmpeg](https://ffmpeg.org/download.html) with libx264 and add the folder containing ffmpeg.exe to your PATH.
-2. Reopen PowerShell and run `ffmpeg -version`. If you see the version number, extract the Termolume ZIP.
-3. Close other camera viewers. Enable Wi-Fi on the monocular and connect the PC to its hotspot, even if Windows reports no Internet access.
-4. Open Termolume.exe, select **EN** and click **Connect**. Press F11 to toggle fullscreen.
+![Termolume desktop showing three tracked animals and the AI controls](docs/desktop.svg)
 
-## What's included
-- Press C to review detections, annotate subjects and save a local ZIP with PNG, YOLO and JSON.
-- Optional local AI with Python 3.12, LiteRT and MegaDetector V6 Compact (Setup-Ground.cmd). BAMBI is for optional diagnostic comparison only (non-commercial weights). See docs for setup and limitations.
-- Tray icon, red mode (N), optional Windows Wi-Fi profile, private camera IPv4 and automatic motion clips. See docs for limitations.
+*Windows interface in 0.12 beta. This AI-generated test scene shows three animal detections. Only the deer has a species suggestion in this frame.*
 
+## What you can do
 
-- Live RTSP over TCP, decoded fps, maximum sampled frame gap, automatic reconnection and retry count.
-- PNG snapshots, silent MP4 recording and an optional rolling replay of up to 30, 60 or 120 seconds.
-- Six local palette simulations on the same frozen frame, preview denoising and three local presets.
-- Opt-in camera controls and manual readback. A missing value means the camera did not supply a recognized field. Gray-level recoloring cannot recover temperatures.
-- A local media list, language preference and a text report you can review before sharing. No account or automatic uploads.
+| Feature | How it works |
+| --- | --- |
+| Live view | Stream over RTSP/TCP with automatic reconnection. Monitor frame rate, frame gaps and retries. Press **F11** for fullscreen or **N** for red night mode. |
+| Camera controls | Enable device controls and read back available settings. Support varies by firmware. Auto-connect can use a saved Windows Wi-Fi profile once the hotspot is on. |
+| Recording | Take PNG snapshots, record silent MP4 video or save the last 30, 60 or 120 seconds of replay. Available memory can shorten the replay window. |
+| Event clips | With a stationary camera, trigger clips on motion. With AI enabled, you can trigger clips after two consecutive detections of the same class. |
+| Studio and Gallery | Browse captures, compare palettes, preview noise reduction and save three local presets. Recoloring a video cannot recover temperature readings. |
+| Review | Press **C** to inspect predictions, draw boxes and label subjects. Export a local ZIP with clean PNG images, YOLO annotations and JSON metadata. |
 
-**Status** · One owner reported successful direct streaming and controls on a TE425S during development. The 0.13 Windows build awaits hardware confirmation. The new features were tested separately with synthetic data and a thermal still on Linux. No affiliation with Guide. Do not rely on the display for safety-critical decisions.
+## Get started on Windows 10 or 11 x64
+
+1. Install FFmpeg from PowerShell with `winget install --id Gyan.FFmpeg -e`. Alternatively, install a [Windows build of FFmpeg](https://ffmpeg.org/download.html) with libx264 and add the folder containing `ffmpeg.exe` to your PATH.
+2. Reopen PowerShell and run `ffmpeg -version` to check the installation.
+3. Extract the Termolume ZIP, open `Termolume.exe` and choose English or Italian. The beta is unsigned. See [Build and verification](#build-and-verification) for checksum instructions.
+
+**Try a recording first.** Click **Open file** or press **Ctrl+O** to load a video or photo. You can also paste a screenshot with **Ctrl+V**. No camera or AI setup is needed.
+
+**Connect your monocular.** Close other camera viewers, enable Wi-Fi on the monocular and join its hotspot from Windows. Stay connected even if Windows reports no Internet access. Click **Connect** in Termolume.
+
+## Wildlife detection and species suggestions
+
+![European region test with Italian labels for a red deer and a rabbit, plus a generic animal label](docs/europe.svg)
+
+*0.13 beta overlay on a synthetic test scene with Europe selected. The middle subject keeps the generic “Animale” label. These examples illustrate the interface and do not measure accuracy on real thermal footage.*
+
+Install Python 3.12 x64 and run `Setup-Ground.cmd` while online. For species suggestions, also run `Setup-Species.cmd`. These scripts download third-party dependencies and model weights.
+
+- **MegaDetector V6 Compact** detects animals, people and vehicles. Choose **AI → MegaDetector → Adaptive** to alternate between 320 and 640 pixels, or pick **Fast** or **Quality** for a fixed size.
+- **SpeciesNet** suggests a name when at least two of the last three classifications for a track agree within five seconds at a score of 35% or higher. A question mark flags the suggestion. The MD score measures detection separately. Neither score is a calibrated probability.
+- **Region** cycles through World, Europe and North America. The filter hides out-of-region suggestions and keeps the animal label. It uses no GPS and may miss rare or introduced species.
+
+Visible tracking labels are included in snapshots, recordings and replay. Stop AI before capturing clean footage. BAMBI remains available for diagnostic comparisons only under non-commercial weight terms.
+
+## Compatibility and feedback
+
+One owner reported successful direct streaming and controls on a TE425S during development. The 0.13 Windows build awaits hardware confirmation. The new features were tested separately with synthetic data and a thermal still on Linux. No affiliation with Guide. Do not rely on the display for safety-critical decisions.
+
+Tried another model or firmware? Check the [compatibility notes](COMPATIBILITY.md) and [share your results](https://github.com/gnicolai/Termolume/issues/new/choose). Include the model, firmware and which controls worked. Review any diagnostic report before sharing it.
 
 ## Build and verification
 
