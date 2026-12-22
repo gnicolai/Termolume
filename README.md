@@ -1,14 +1,27 @@
 <img src="termolume.svg" width="72" alt="Termolume">
 
-# Termolume · 0.13 beta
+# Termolume
 
-**Watch, record and review thermal video on a Windows PC.** Termolume connects directly to the Guide TE425S APEX over Wi-Fi. You can leave your phone in your pocket, put the live view on a larger screen and control supported camera settings from your desk.
+**Watch and record thermal video from a Guide TE425S APEX over Wi-Fi.** Connect directly from a Windows PC or an Android phone. Save a sighting, adjust the camera and optionally run detection on your own device.
 
-[Download Windows x64](https://termolume.giulionicolai.chatgpt.site/Termolume-0.13-Windows-x64.zip) · [Project website](https://termolume.giulionicolai.chatgpt.site/)
+| Platform | Download | Getting started |
+| --- | --- | --- |
+| Android 10+ · ARM64 | [0.6.1 alpha · APK](https://termolume.giulionicolai.chatgpt.site/android-061) | [Italiano](android/IT.md) · [English and build instructions](android/README.md) · [SHA-256](android/SHA256.txt) |
+| Windows 10/11 · x64 | [0.13 beta · ZIP](https://termolume.giulionicolai.chatgpt.site/Termolume-0.13-Windows-x64.zip) | [Italiano](docs/IT.md) · [English](docs/EN.md) · [Checksums](SHA256.txt) |
 
-[Italiano](docs/IT.md) · [English](docs/EN.md) · [Compatibility](COMPATIBILITY.md) · [Report an issue](https://github.com/gnicolai/Termolume/issues/new/choose)
+[Website](https://termolume.giulionicolai.chatgpt.site/) · [Compatibility](COMPATIBILITY.md) · [Report an issue](https://github.com/gnicolai/Termolume/issues/new/choose)
 
-## Why Termolume?
+## Android in the field
+
+Install the APK while online. Close TargetIR, turn on the monocular hotspot and join it from Android. Stay connected when Android reports no internet. Tap **Connetti**. The app interface is in Italian.
+
+- Tap the picture for fullscreen or rotate the phone to put controls on the right. Change palettes, adjust zoom and switch to red controls with the moon icon.
+- Save PNG photos and silent MP4 clips, with optional tracking overlays. Keep the app in the foreground.
+- **Casa** includes person, dog and cat detection. For **Fauna**, download MegaDetector before joining the hotspot. SpeciesNet is an optional additional download for species suggestions. Thermal imagery can produce confident mistakes.
+
+[Android source, build script and tests](android/) · [Download the Android source ZIP](https://termolume.giulionicolai.chatgpt.site/Termolume-Android-0.6.1-source.zip)
+
+## Windows on a larger screen
 
 By the time you press Record, the animal you spotted may already be back in the trees. Turn on **Replay** before you start watching and you can save the moments leading up to a sighting. Later, open the clip in Termolume, freeze a frame and compare how the animal stands out against the background in six different palettes.
 
@@ -18,7 +31,7 @@ Termolume is an independent open-source project by **Giulio Nicolai**. You can u
 
 *Windows interface in 0.12 beta. This AI-generated test scene shows three animal detections. Only the deer has a species suggestion in this frame.*
 
-## What you can do
+## Windows features
 
 | Feature | How it works |
 | --- | --- |
@@ -39,7 +52,7 @@ Termolume is an independent open-source project by **Giulio Nicolai**. You can u
 
 **Connect your monocular.** Close other camera viewers, enable Wi-Fi on the monocular and join its hotspot from Windows. Stay connected even if Windows reports no Internet access. Click **Connect** in Termolume.
 
-## Wildlife detection and species suggestions
+## Wildlife detection and species suggestions on Windows
 
 ![European region test with Italian labels for a red deer and a rabbit, plus a generic animal label](docs/europe.svg)
 
@@ -75,7 +88,7 @@ Check the Windows executable with `Get-FileHash .\Termolume.exe -Algorithm SHA25
 
 ## Licensing and acknowledgements
 
-Termolume is distributed under [GPL-3.0-only](LICENSE). See [GO-LICENSE](GO-LICENSE) for the Go runtime. The application launches a separate FFmpeg process. No FFmpeg binary is redistributed. Protocol interoperability references, third-party notices and distribution notes are in [NOTICE.md](NOTICE.md).
+Termolume is distributed under [GPL-3.0-only](LICENSE). Android dependencies and model licenses are listed in [android](android/README.md). See [GO-LICENSE](GO-LICENSE) for the Go runtime. The application launches a separate FFmpeg process. No FFmpeg binary is redistributed. Protocol interoperability references, third-party notices and distribution notes are in [NOTICE.md](NOTICE.md).
 
-### Optional AI development
+### Optional Windows AI development
 Copy the ai folder and the Setup scripts beside the executable. No weights are included. Run python tests/check_cpu.py with NumPy. For the Go integration test on Linux create a disposable directory and copy ai/detect.py into it. Create a Python 3.12 virtual environment called venv there, install ai-edge-litert 2.5.0 and numpy 2.3.5. With flatbuffers, numpy and tflite available run python tests/fixture.py /path/to/disposable/detect.tflite and set TEST_LITERT_DIR to the absolute disposable directory before running Go tests. Never use the fixture as a detection model.

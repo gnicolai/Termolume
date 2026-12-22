@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.giulionicolai.termolume.test04" android:versionCode="11" android:versionName="0.6.1-alpha">
+ <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+ <application android:networkSecurityConfig="@xml/network" android:label="Termolume 0.6.1" android:icon="@drawable/logo" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:extractNativeLibs="true">
+  <service android:name=".SpeciesWorker" android:exported="false" android:process=":species" android:stopWithTask="true"/>
+  <service android:name=".HomeWorker" android:exported="false" android:process=":home" android:stopWithTask="true"/>
+  <activity android:name=".Viewer" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+ </application>
+</manifest>
