@@ -11,12 +11,12 @@ import (
 
 func TestProfileGallery(t *testing.T) {
 	folder = t.TempDir()
-	prefs = config{English: true}
+	prefs = config{English: true, AutoLive: true}
 	prefs.Presets[0] = &profile{[4]int{1, 1, 1, 1}, 50, 1}
 	savePrefs()
 	prefs = config{}
 	loadPrefs()
-	if !prefs.English || !valid(prefs.Presets[0]) {
+	if !prefs.AutoLive || !prefs.English || !valid(prefs.Presets[0]) {
 		t.Fatal()
 	}
 	prefs.Presets[0].Levels[0] = 6

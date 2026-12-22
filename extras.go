@@ -26,8 +26,13 @@ type profile struct {
 	Delay, Noise int
 }
 type config struct {
-	English bool
-	Presets [3]*profile
+	Region   int
+	Night    bool
+	Camera   string
+	Wifi     wifiProfile
+	English  bool
+	AutoLive bool
+	Presets  [3]*profile
 }
 
 var prefs config
@@ -54,6 +59,9 @@ func loadPrefs() {
 	if b, e := os.ReadFile(configPath()); e == nil {
 		var p config
 		if json.Unmarshal(b, &p) == nil {
+			if p.Region < 0 || p.Region > 2 {
+				p.Region = 0
+			}
 			prefs = p
 		}
 	}
@@ -193,7 +201,9 @@ func (r *ring) add(f *frame) {
 	r.last = f.stamp
 	r.busy = true
 	r.mu.Unlock()
+	overlay := marks.Load()
 	go func() {
+		f = annotated(f, overlay)
 		var b bytes.Buffer
 		e := jpeg.Encode(&b, mini(f, 640), &jpeg.Options{Quality: 86})
 		r.mu.Lock()

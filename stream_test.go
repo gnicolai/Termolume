@@ -96,7 +96,8 @@ func TestReconnect(t *testing.T) {
 			fake(c, nals)
 		}
 	}()
-	s := watch("rtsp://" + l.Addr().String() + "/video")
+	readyAt := time.Now().Add(300 * time.Millisecond)
+	s := watchReady("rtsp://"+l.Addr().String()+"/video", func() bool { return time.Now().After(readyAt) })
 	defer func() { s.cancel(); workers.Wait() }()
 	end := time.Now().Add(18 * time.Second)
 	var rec *recording

@@ -9,6 +9,7 @@ import (
 	"image"
 	"image/png"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -81,6 +82,9 @@ func filename(ext string) string {
 }
 
 type session struct {
+	local   bool
+	ended   atomic.Bool
+	waiting atomic.Bool
 	last    atomic.Pointer[frame]
 	count   atomic.Uint64
 	attempt atomic.Int32
@@ -94,14 +98,38 @@ func (s *session) current() *frame {
 	}
 	return nil
 }
-func start() *session { return watch(streamURL) }
-func watch(url string) *session {
+func start() *session           { return watch(streamURL) }
+func watch(url string) *session { return watchReady(url, nil) }
+func guideRoute() bool {
+	// UDP connect selects the route. No datagrams are sent.
+	c, err := net.DialUDP("udp4", nil, &net.UDPAddr{IP: net.IPv4(192, 168, 42, 1), Port: 8554})
+	if err != nil {
+		return false
+	}
+	defer c.Close()
+	return guideAddress(c.LocalAddr().(*net.UDPAddr).IP)
+}
+func guideAddress(ip net.IP) bool {
+	a := ip.To4()
+	return a != nil && a[0] == 192 && a[1] == 168 && a[2] == 42 && a[3] > 1 && a[3] < 255
+}
+func watchReady(url string, ready func() bool) *session {
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &session{cancel: cancel}
 	workers.Add(1)
 	go func() {
 		defer workers.Done()
 		for ctx.Err() == nil {
+			if ready != nil && !ready() {
+				s.waiting.Store(true)
+				select {
+				case <-ctx.Done():
+					return
+				case <-time.After(time.Second):
+					continue
+				}
+			}
+			s.waiting.Store(false)
 			s.attempt.Add(1)
 			s.receive(ctx, url)
 			s.last.Store(nil)
@@ -184,6 +212,7 @@ func record(s *session, path string) *recording {
 				interrupted = true
 				break
 			}
+			f = annotated(f, marks.Load())
 			if f.stride == f.w*3 {
 				_, e = in.Write(f.pix)
 			} else {

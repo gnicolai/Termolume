@@ -75,6 +75,7 @@ func view(f *frame) *frame {
 func render(x, y, w, h int, f *frame) {
 	if compare[0] == nil {
 		picture(x, y, w, h, view(f))
+		drawAI(x, y, w, h, f)
 		return
 	}
 	for i, m := range compare {
@@ -101,10 +102,22 @@ func tabs(x, h int, live bool) {
 		btn(50+i, x+83*i, 78, 79, 31, t, selected(i == tab), true)
 	}
 	switch tab {
+	case 4:
+		aiPanel(x, live)
+	case 3:
+		settings(x, live)
 	case 0:
 		label(x, 115, 244, 26, "BUFFER   /   ms", 12, muted, false)
 		for i, n := range []int{0, 50, 100, 250} {
 			btn(10+i, x+62*i, 144, 58, 27, fmt.Sprint(n), selected(n == delay), true)
+		}
+		if localView() {
+			label(x, 190, 244, 25, lang("File locale · comandi disattivati", "Local file · controls disabled"), 15, gold, false)
+			break
+		}
+		if target() != guideIP {
+			label(x, 190, 244, 25, lang("Solo video RTSP", "RTSP video only"), 15, gold, false)
+			break
 		}
 		btn(20, x, 181, 125, 32, []string{"Attiva comandi", "Blocca comandi"}[boolInt(remote)], box, live || remote)
 		btn(53, x+130, 181, 114, 32, "Aggiorna dati", box, live && !reading.Load())
@@ -172,7 +185,11 @@ func tabs(x, h int, live bool) {
 		btn(90, x+191, 501, 53, 30, "›", box, (page+1)*8 < len(files))
 		label(x+54, 501, 135, 30, fmt.Sprintf("%d / %d", page+1, max(1, (len(files)+7)/8)), 14, muted, true)
 	}
-	btn(54, x, h-94, 244, 38, "Esporta report", box, true)
+	if tab == 4 {
+		btn(120, x, h-94, 244, 38, lang("Correggi riconoscimento  ·  C", "Review detections  ·  C"), mint, live && compare[0] == nil)
+	} else {
+		btn(54, x, h-94, 244, 38, "Esporta report", box, true)
+	}
 }
 func boolInt(v bool) int {
 	if v {
@@ -205,7 +222,7 @@ func extra(id int, f *frame) {
 			w = f.w
 			h = f.h
 		}
-		report := fmt.Sprintf("Termolume 0.5 alpha / win-x64\nVideo %dx%d / %.1f decoded fps\nBuffer %d ms / max sampled frame gap %d ms / attempts %d\nBattery returned %t / readback %v\n", w, h, fps, delay, maxGap, a, status.Battery != "", status.Labels)
+		report := fmt.Sprintf("Termolume 0.13 beta / win-x64\nVideo %dx%d / %.1f decoded fps\nBuffer %d ms / max sampled frame gap %d ms / attempts %d\nBattery returned %t / readback %v\n", w, h, fps, delay, maxGap, a, status.Battery != "", status.Labels)
 		if os.WriteFile(filename("-report.txt"), []byte(report), 0600) == nil {
 			info = "Report salvato"
 		} else {

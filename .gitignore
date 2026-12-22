@@ -3,3 +3,14 @@
 *.zip
 profiles.json
 TE425S-*
+__pycache__/
+*.pyc
+ai/venv/
+ai/fauna/
+ai/fauna_config/
+ai/*.tflite
+ai/*.onnx
+ai/*.pt
+ai/*.txt
+*.log
+*.part

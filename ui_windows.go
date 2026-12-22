@@ -74,18 +74,12 @@ var hwnd, dc uintptr
 var fonts = map[int]uintptr{}
 var width, height, hover int
 
-const (
-	bg    = 0x101319
-	panel = 0x1c2028
-	box   = 0x2a303b
-	white = 0xeaf0f5
-	muted = 0x9caec0
-	mint  = 0xff704e
-	red   = 0xff776e
-	gold  = 0xffc167
-)
-
-func color(c int) uintptr { return uintptr(c&0xff00 | (c&255)<<16 | (c >> 16)) }
+func color(c int) uintptr {
+	if prefs.Night {
+		c = nightColor(c)
+	}
+	return uintptr(c&0xff00 | (c&255)<<16 | (c >> 16))
+}
 func fill(x, y, w, h, c int) {
 	if w <= 0 || h <= 0 {
 		return
@@ -176,12 +170,18 @@ func picture(x, y, w, h int, f *frame) {
 			title = "Connessione in corso"
 			sub = fmt.Sprintf(lang("Tentativo %d   ·   Verifica la rete del visore e chiudi VLC", "Attempt %d   ·   Check device Wi-Fi and close VLC"), ses.attempt.Load())
 		}
+		if ses != nil && ses.waiting.Load() {
+			sub = lang("Verifica il Wi-Fi del visore e il profilo in Opzioni", "Check camera Wi-Fi and profile in Options")
+		}
 		for i, v := range []int{14, 26, 44, 32, 20} {
 			fill(x+w/2-24+10*i, y+h/2-65+(44-v)/2, 6, v, mint)
 		}
 		label(x, y+h/2-8, w, 36, title, 23, white, true)
 		label(x, y+h/2+32, w, 26, sub, 14, muted, true)
 		return
+	}
+	if prefs.Night && f != logo {
+		f = nightFrame(f)
 	}
 	scale := math.Min(float64(w)/float64(f.w), float64(h)/float64(f.h))
 	a, b := int(float64(f.w)*scale), int(float64(f.h)*scale)
@@ -211,7 +211,9 @@ func draw() {
 		f = ses.current()
 	}
 	live := f != nil
-	if full {
+	if review != nil {
+		drawReview(w, h)
+	} else if full {
 		render(0, 0, w, h, frameForDisplay(f))
 		if rec != nil {
 			label(0, 0, 110, 40, "● REC", 16, red, true)
@@ -222,14 +224,29 @@ func draw() {
 			picture(18, 13, 38, 38, logo)
 		}
 		label(66, 0, 152, 64, "Termolume", 23, white, false)
-		label(218, 0, 190, 64, "TE425S    /    0.5 ALPHA", 13, muted, false)
+		btn(100, 211, 16, 72, 32, "AI", selected(tab == 4 || model != nil), true)
+		btn(91, 291, 16, 104, 32, lang("Opzioni", "Options"), selected(tab == 3), true)
+		autoText, autoColor := "Auto OFF", box
+		if prefs.AutoLive {
+			autoText, autoColor = "Auto ON", mint
+		}
+		btn(48, w-478, 16, 96, 32, autoText, autoColor, !localView())
 		btn(49, w-376, 16, 60, 32, lang("EN", "IT"), box, true)
 		st, c := "DISCONNESSO", muted
 		if ses != nil {
 			st, c = "CONNESSIONE", gold
+			if ses.waiting.Load() {
+				st = lang("ATTESA RETE", "WAITING FOR LAN")
+			}
 		}
 		if live {
 			st, c = "IN DIRETTA", mint
+		}
+		if localView() {
+			st = "FILE"
+			if ses.ended.Load() {
+				st = lang("ERRORE FILE", "FILE ERROR")
+			}
 		}
 		label(w-310, 0, 138, 64, st, 12, c, true)
 		text := "Connetti"
@@ -238,12 +255,25 @@ func draw() {
 			text = "Disconnetti"
 			bc = box
 		}
+		if localView() {
+			text = lang("Chiudi file", "Close file")
+		}
 		btn(1, w-165, 13, 145, 38, text, bc, true)
 		side := w - 294
 		render(18, 64, side-32, h-64-138, frameForDisplay(f))
 		stat := "RTSP   /   TCP"
 		if live {
 			stat = fmt.Sprintf("%d × %d     ·     %.1f fps", f.w, f.h, fps)
+		}
+		if events.active {
+			if aiClips {
+				stat += "  ·  AI"
+			} else {
+				stat += "  ·  MOTION"
+			}
+			if !events.until.IsZero() {
+				stat += " REC"
+			}
 		}
 		label(22, h-138, side-220, 36, stat, 14, muted, false)
 		label(side-210, h-138, 192, 36, fmt.Sprintf("Buffer   %d ms", delay), 14, mint, true)
@@ -256,7 +286,8 @@ func draw() {
 			rc = red
 		}
 		btn(3, 170, h-94, 154, 42, txt, rc, live || rec != nil)
-		btn(4, 332, h-94, side-346, 42, "Schermo intero  F11", box, true)
+		btn(4, 332, h-94, side-464, 42, "F11", box, true)
+		btn(98, side-124, h-94, 110, 42, lang("Apri file", "Open file"), box, true)
 		fill(side, 64, 276, h-110, panel)
 		x := side + 16
 		tabs(x, h, live)
@@ -275,6 +306,11 @@ func stopRec() {
 	}
 }
 func disconnect() {
+	stopAI()
+	allowJoin.Store(false)
+	stopEvents()
+	original = nil
+	tinted = nil
 	stopRec()
 	history.reset(0)
 	window = 0
@@ -317,13 +353,65 @@ func action(id int) {
 	if ses != nil {
 		f = ses.current()
 	}
+	if id == 98 {
+		chooseFile()
+		return
+	}
+	if localView() && (id == 48 || id == 96) {
+		return
+	}
+	if id == 120 {
+		beginReview()
+		return
+	}
+	if id >= 100 {
+		aiAction(id, f)
+		return
+	}
+	if id == 91 {
+		tab = 3
+		editing = false
+		return
+	}
+	if id >= 92 {
+		settingAction(id)
+		return
+	}
+	if id != 0 {
+		editing = false
+	}
+	if (localView() || target() != guideIP) && (id == 20 || id == 53 || id >= 30 && id <= 41) {
+		return
+	}
 	switch id {
+	case 48:
+		if !prefs.AutoLive && us("MessageBoxW", hwnd, ws(lang("Avviare la diretta all’apertura? Se hai salvato il profilo Wi-Fi in Opzioni, Termolume proverà a ricollegarlo quando la scheda è libera. Senza profilo il nome rete non viene verificato.", "Start live view on launch? A profile saved in Options will be retried on an idle adapter. Without a profile the network name is not checked.")), ws("Auto"), 0x124) != 6 {
+			return
+		}
+		prefs.AutoLive = !prefs.AutoLive
+		if !prefs.AutoLive {
+			allowJoin.Store(false)
+		}
+		savePrefs()
+		if prefs.AutoLive && ses == nil {
+			action(1)
+		}
+		if !prefs.AutoLive && ses != nil && ses.waiting.Load() {
+			disconnect()
+		}
 	case 1:
 		if ses != nil {
 			disconnect()
 		} else {
 			maxGap = 0
-			ses = start()
+			ip := target()
+			url := "rtsp://" + ip + ":8554/video"
+			if prefs.AutoLive {
+				allowJoin.Store(true)
+				ses = watchReady(url, autoReady(ip, prefs.Wifi))
+			} else {
+				ses = watch(url)
+			}
 			lastCheck = time.Now()
 			previous = 0
 			fps = 0
@@ -331,6 +419,10 @@ func action(id int) {
 		}
 	case 2:
 		if f != nil {
+			if shown != nil && !shown.stamp.Before(f.stamp.Add(-350*time.Millisecond)) {
+				f = shown
+			}
+			f = annotated(f, marks.Load())
 			workers.Add(1)
 			go func() {
 				defer workers.Done()
@@ -393,7 +485,38 @@ func hit(p uintptr) int {
 	return 0
 }
 func wnd(h, m, w, l uintptr) uintptr {
+	if taskbarMsg != 0 && m == taskbarMsg && tray.Icon != 0 {
+		trayOK = notify(0)
+		if !trayOK {
+			restore()
+		}
+		return 0
+	}
+	if review != nil && reviewInput(h, m, w, l) {
+		return 0
+	}
 	switch m {
+	case trayMsg:
+		trayClick(l)
+		return 0
+	case 0x5:
+		if w == 1 && trayOK {
+			us("ShowWindow", h, 0)
+		}
+		return 0
+	case 0x102:
+		if editing {
+			switch {
+			case w == 8 && len(editIP) > 0:
+				editIP = editIP[:len(editIP)-1]
+			case w == 13:
+				settingAction(94)
+			case (w == 46 || w >= 48 && w <= 57) && len(editIP) < 15:
+				editIP += string(rune(w))
+			}
+			us("InvalidateRect", h, 0, 0)
+		}
+		return 0
 	case 0x24:
 		p := (*[10]int32)(unsafe.Pointer(l))
 		p[6] = 900
@@ -421,11 +544,43 @@ func wnd(h, m, w, l uintptr) uintptr {
 		us("InvalidateRect", h, 0, 0)
 		return 0
 	case 0x203:
-		if full || int(l&65535) < width-310 && int(l>>16) < height-138 {
+		if full || int(l>>16) >= 64 && int(l&65535) < width-310 && int(l>>16) < height-138 {
 			fullscreen()
 		}
 		return 0
 	case 0x100:
+		if w == 67 && !editing && us("GetKeyState", 17)&0x8000 == 0 && l&(1<<30) == 0 {
+			beginReview()
+			us("InvalidateRect", h, 0, 0)
+			return 0
+		}
+		if w == 86 && us("GetKeyState", 17)&0x8000 != 0 && l&(1<<30) == 0 {
+			pasteImage()
+			us("InvalidateRect", h, 0, 0)
+			return 0
+		}
+		if w == 79 && us("GetKeyState", 17)&0x8000 != 0 && l&(1<<30) == 0 {
+			chooseFile()
+			us("InvalidateRect", h, 0, 0)
+			return 0
+		}
+		if editing {
+			if w == 27 {
+				settingAction(95)
+				us("InvalidateRect", h, 0, 0)
+			}
+			return 0
+		}
+		if w == 65 && !full {
+			action(100)
+			us("InvalidateRect", h, 0, 0)
+			return 0
+		}
+		if w == 78 && l&(1<<30) == 0 {
+			action(92)
+			us("InvalidateRect", h, 0, 0)
+			return 0
+		}
 		if w == 27 && !full {
 			compare = [6]*frame{}
 			us("InvalidateRect", h, 0, 0)
@@ -435,6 +590,14 @@ func wnd(h, m, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x113:
+		pollDiag()
+		updateTray()
+		if ses != nil {
+			tickAI(ses.current())
+		}
+		if ses != nil && events.active {
+			eventTick(ses.current())
+		}
 		select {
 		case upd := <-reports:
 			if upd.origin == ses && ses != nil && ses.current() != nil {
@@ -481,11 +644,15 @@ func wnd(h, m, w, l uintptr) uintptr {
 			us("InvalidateRect", h, 0, 0)
 		default:
 		}
-		if ses != nil && us("IsIconic", h) == 0 {
+		if ses != nil && us("IsIconic", h) == 0 && us("IsWindowVisible", h) != 0 {
 			us("InvalidateRect", h, 0, 0)
 		}
 		return 0
 	case 2:
+		if tray.Icon != 0 {
+			notify(2)
+			us("DestroyIcon", tray.Icon)
+		}
 		disconnect()
 		us("PostQuitMessage", 0)
 		return 0
@@ -512,12 +679,18 @@ func main() {
 	if us("RegisterClassW", ptr(&c)) == 0 {
 		return
 	}
-	hwnd = us("CreateWindowExW", 0, c.name, ws("Termolume   /   0.5 alpha     ·     Giulio Nicolai"), 0xcf0000, 0x80000000, 0, 1100, 735, 0, 0, c.instance, 0)
+	hwnd = us("CreateWindowExW", 0, c.name, ws("Termolume   /   0.13 beta     ·     Giulio Nicolai"), 0xcf0000, 0x80000000, 0, 1100, 735, 0, 0, c.instance, 0)
 	if hwnd == 0 {
 		return
 	}
+	initTray(c.instance)
 	us("ShowWindow", hwnd, 1)
 	us("SetTimer", hwnd, 1, 16, 0)
+	if len(os.Args) == 2 {
+		openMedia(os.Args[1])
+	} else if prefs.AutoLive {
+		action(1)
+	}
 	var msg message
 	for int32(us("GetMessageW", ptr(&msg), 0, 0, 0)) > 0 {
 		us("TranslateMessage", ptr(&msg))
