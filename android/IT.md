@@ -4,6 +4,12 @@
 
 Per Android 10 o successivo su dispositivi ARM64. L’interfaccia è in italiano. Questa versione usa l’indirizzo RTSP del Guide TE425S APEX. La compatibilità con altri modelli è da verificare.
 
+**[Guarda la prova su Android · 14 s](https://termolume.giulionicolai.chatgpt.site/#video)** · [MP4](https://termolume.giulionicolai.chatgpt.site/termolume-android.mp4)
+
+Due persone si allontanano dal visore. Al cambio di palette da Rosso caldo a Ferro si vedono anche i limiti del rilevamento, con riquadri che a volte si sovrappongono o cambiano ID.
+
+<a href="../docs/android-live.jpg"><img src="../docs/android-live.jpg" alt="Termolume Android · 1×" width="225"></a> <a href="../docs/android-zoom.jpg"><img src="../docs/android-zoom.jpg" alt="Termolume Android · 2×" width="225"></a>
+
 ## Prima della diretta
 
 1. Con Internet disponibile apri la pagina di download in Chrome. Attendi **File verificato** e tocca **Scarica APK**. Per aggiornare la 0.6 installa sopra la versione esistente.

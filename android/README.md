@@ -4,6 +4,12 @@
 
 Android 10+ on ARM64. The app is in Italian. The tested camera family is represented by the Guide TE425S APEX with a fixed stream at `rtsp://192.168.42.1:8554/video`.
 
+**[Watch the Android field test · 14 s](https://termolume.giulionicolai.chatgpt.site/#video)** · [MP4](https://termolume.giulionicolai.chatgpt.site/termolume-android.mp4)
+
+Two people walk away from the TE425S APEX as the palette switches from Red Hot to Iron. The recording also shows where tracking struggles. Boxes sometimes overlap and IDs can change.
+
+<a href="../docs/android-live.jpg"><img src="../docs/android-live.jpg" alt="Termolume Android · 1×" width="225"></a> <a href="../docs/android-zoom.jpg"><img src="../docs/android-zoom.jpg" alt="Termolume Android · 2×" width="225"></a>
+
 ## Start a stream
 
 1. Install the APK while online. You can update the distributed 0.6 build in place.

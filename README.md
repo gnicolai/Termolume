@@ -13,6 +13,12 @@
 
 ## Android in the field
 
+**[Watch the Android field test · 14 s](https://termolume.giulionicolai.chatgpt.site/#video)** · [MP4](https://termolume.giulionicolai.chatgpt.site/termolume-android.mp4)
+
+Two people walk away from the TE425S APEX as the palette switches from Red Hot to Iron. The recording also shows where tracking struggles. Boxes sometimes overlap and IDs can change.
+
+<a href="https://termolume.giulionicolai.chatgpt.site/#video"><img src="docs/android-poster.jpg" alt="Watch two people tracked in the Iron palette" width="404"></a> <a href="docs/android-live.jpg"><img src="docs/android-live.jpg" alt="Termolume Android · 1×" width="170"></a> <a href="docs/android-zoom.jpg"><img src="docs/android-zoom.jpg" alt="Termolume Android · 2×" width="170"></a>
+
 Install the APK while online. Close TargetIR, turn on the monocular hotspot and join it from Android. Stay connected when Android reports no internet. Tap **Connetti**. The app interface is in Italian.
 
 - Tap the picture for fullscreen or rotate the phone to put controls on the right. Change palettes, adjust zoom and switch to red controls with the moon icon.
